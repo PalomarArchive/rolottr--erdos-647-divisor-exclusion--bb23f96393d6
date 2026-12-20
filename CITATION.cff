@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Divisor Exclusion on (10^23, 1.04 × 10^23] and Lean 4 Barrier Framework for Erdős Problem #647"
+type: software
+version: "0.1.0"
+date-released: "2026-12-20"
+license: "Apache-2.0"
+repository-code: "https://github.com/rolottr/erdos-647-divisor-exclusion"
+authors:
+  - given-names: "Roland"
+    family-names: "Toth"
+    alias: "rolottr"
+abstract: >-
+  Combined Lean 4 formalization and dual independent C++20 computational exclusion for
+  Erdős Problem #647 on the contiguous interval (10^23, 1.04 × 10^23] (4 × 10^21 integers
+  beyond the 10^23 computational frontier). In Lean 4 (Barrier.lean and Ends.lean), we
+  kernel-verify the shift reformulation, the small-divisor exclusion criterion (2*tau(d) >= k + 3
+  with d^2 < n - k), the 360360 divisibility condition for all n > 100000, the boundary checks
+  Good 24 and not Good 25, the exact transfer equivalence matching Erdos647.erdos_647 from
+  google-deepmind/formal-conjectures at commit ecc6eb8fff91580c0a16ad135adae1d1323b2c35, and
+  kernel-checked exclusions for both 10^9-wide endpoint intervals (10^23, 10^23 + 10^9] and
+  (1.04 × 10^23 - 10^9, 1.04 × 10^23]. Outside the Lean kernel, two independent C++20 programs
+  (search.cpp and check.cpp) exhaustively exclude all 473,650 surviving residue classes mod
+  57,761,421,157,440 (32,800,439,498,117 positions, 38,417,457 post-sieve candidates, and
+  79,816 individually verified fallback certificates in certificate.txt). This interval stands
+  independently; connecting continuously down to 24 relies externally on prior computational
+  bounds up to 10^23, and Erdős Problem #647 remains open.
+keywords:
+  - Erdős problems
+  - Erdős #647
+  - divisor function
+  - Lean 4
+  - computational number theory
+  - number theory

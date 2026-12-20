@@ -1,0 +1,21 @@
+Erdős Problem #647 — Divisor Exclusion on (10^23, 1.04 × 10^23]
+Copyright 2026 Roland Toth
+
+Original code, certificates, verification scripts, and Lean 4 proofs in this
+repository are licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party notice:
+
+`upstream/647.lean.txt` is a verbatim reference copy (not imported as a Lean
+dependency) and `Barrier.lean` restates the proposition of `Erdos647.erdos_647`
+on the left-hand side of `Barrier.transfer` from google-deepmind/formal-conjectures:
+
+  https://github.com/google-deepmind/formal-conjectures/blob/ecc6eb8fff91580c0a16ad135adae1d1323b2c35/FormalConjectures/ErdosProblems/647.lean
+  Original file SHA-256: d39e7cc3d295dffd4eac95ce8c230ee0e7a6c22e0d6348343ee4233505752723
+  Copyright 2025 The Formal Conjectures Authors.
+  Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+Modifications: `Barrier.lean` uses focused Mathlib imports and proves
+`Barrier.transfer`, whose left-hand side matches `Erdos647.erdos_647` verbatim,
+without `sorry` declarations; other statements from `647.lean` are omitted from
+the Lean modules.

@@ -1,0 +1,11 @@
+/.lake/
+/build/
+__pycache__/
+*.pyc
+.DS_Store
+/check
+/search
+/extra.txt
+/rows.log
+/rebuilt.txt
+/regenerated.txt

@@ -1,0 +1,94 @@
+import Barrier
+
+namespace Barrier
+
+-- Each base-65536 digit lists a small positive divisor.
+private def unpack : ℕ → ℕ → ℕ → ℕ → Bool
+  | 0, _, _, _ => true
+  | j+1, d, b, z =>
+    decide (b < z % 65536) && decide (d % (z % 65536) = 0) &&
+      unpack j d (z % 65536) (z / 65536)
+
+private theorem unpack_sound {j d b z : ℕ} (hd : 0 < d) (h : unpack j d b z = true) :
+    j ≤ (d.divisors.filter fun x => b < x).card := by
+  induction j generalizing b z with
+  | zero => exact Nat.zero_le _
+  | succ j ih =>
+    simp only [unpack, Bool.and_eq_true, decide_eq_true_eq] at h
+    let x := z % 65536
+    let S := d.divisors.filter fun a => x < a
+    have hc : j ≤ S.card := ih h.2
+    have hx : x ∉ S := by simp [S]
+    have sub : insert x S ⊆ d.divisors.filter (fun a => b < a) := by
+      intro a ha
+      rcases Finset.mem_insert.mp ha with rfl|hs
+      · exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr
+          ⟨Nat.dvd_iff_mod_eq_zero.mpr h.1.2, hd.ne'⟩, h.1.1⟩
+      have hh := Finset.mem_filter.mp hs
+      exact Finset.mem_filter.mpr ⟨hh.1, lt_trans h.1.1 hh.2⟩
+    have ht := Finset.card_le_card sub
+    rw [Finset.card_insert_of_notMem hx] at ht
+    omega
+
+-- For each n the first digit d fixes the shift k = n mod d.
+private def block : ℕ → ℕ → ℕ → Bool
+  | 0, _, _ => true
+  | i+1, n, z =>
+    let d := z % 65536
+    let k := n % d
+    let t := (k+4)/2
+    (decide (0 < d) && decide (0 < k) && decide (d*d < n-k) &&
+      unpack t d 0 (z / 65536)) &&
+      block i (n+360360) (z / (65536^(t+1)))
+
+private theorem block_sound {j n z : ℕ} (h : block j n z = true) :
+    ∀ i < j, ¬ Good (n + 360360*i) := by
+  induction j generalizing n z with
+  | zero => simp
+  | succ j ih =>
+    simp only [block, Bool.and_eq_true, decide_eq_true_eq] at h
+    intro i hi
+    cases i with
+    | zero =>
+      simp only [Nat.mul_zero, Nat.add_zero]
+      let d := z % 65536
+      have hd : d ∣ n - n % d := by
+        have := Nat.mod_add_div n d
+        rw [show n - n % d = d * (n / d) by omega]
+        exact dvd_mul_right _ _
+      have ht := unpack_sound h.1.1.1.1 h.1.2
+      have ct := ht.trans (Finset.card_le_card (Finset.filter_subset _ _))
+      exact reject h.1.1.1.2 hd h.1.1.2 (by dsimp [d]; omega)
+    | succ i =>
+      rw [show n + 360360*(i+1) = n + 360360 + 360360*i by omega]
+      exact ih h.2 i (by omega)
+
+private def series : List ℕ → ℕ → Bool
+  | [], _ => true
+  | z::zs, n => block 32 n z && series zs (n + 360360*32)
+
+private theorem series_sound {zs : List ℕ} {n : ℕ} (h : series zs n = true) :
+    ∀ i < zs.length*32, ¬ Good (n + 360360*i) := by
+  induction zs generalizing n with
+  | nil => simp
+  | cons z zs ih =>
+    rw [series, Bool.and_eq_true] at h
+    intro i hi
+    rw [List.length_cons] at hi
+    by_cases hlt : i < 32
+    · exact block_sound h.1 i hlt
+    rw [show n + 360360*i = n + 360360*32 + 360360*(i-32) by omega]
+    exact ih h.2 (i-32) (by omega)
+
+private theorem from_series {a b q : ℕ} (zs : List ℕ) (ha : 100000 ≤ a)
+    (hl : (q-1)*360360 ≤ a) (hu : b < (q + zs.length*32)*360360)
+    (hz : series zs (q*360360) = true) :
+    ∀ n, a < n → n ≤ b → ¬Good n := by
+  intro n hn hb h
+  obtain ⟨x, hx⟩ := wheel (by omega) h
+  have ht := series_sound hz (x-q) (by omega)
+  rw [show q*360360 + 360360*(x-q) = n by omega] at ht
+  exact ht h
+
+set_option maxRecDepth 8192
+set_option maxHeartbeats 8000000
