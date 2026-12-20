@@ -1,0 +1,283 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem #647: the 360360-divisibility barrier and the kernel-checked exclusion of two 10^9-wide intervals at 10^23"
+  description: >-
+    Erdős Problem #647 asks whether there is an integer n > 24 with
+    max_{m < n} (m + tau(m)) <= n + 2, where tau counts the positive divisors.
+    The problem is open and is not claimed. This entry proves in Lean 4 (Mathlib
+    only) four statements about it. Barrier.wheel: every n > 100000 that
+    satisfies the inequality is divisible by 360360 = 2^3 * 3^2 * 5 * 7 * 11 * 13.
+    Barrier.transfer: under an explicit coverage hypothesis Covered(10^23, hi),
+    the upstream existential Erdos647.erdos_647 (restated word for word on the
+    left-hand side) is equivalent to a disjunction of two residual existentials,
+    one below 10^23 and one above hi. Barrier.leftEnd and Barrier.rightEnd: no
+    integer in (10^23, 10^23 + 10^9] nor in (1.04 * 10^23 - 10^9, 1.04 * 10^23]
+    satisfies the inequality; both are checked by the Lean kernel from packed
+    divisor certificates (by decide +kernel). Supporting lemmas give the shift
+    reformulation of the inequality, the divisor lower bound
+    2 * tau(d) <= tau(m) for d | m and d^2 < m, the divisor rejection criterion,
+    the controls Good 24 and not Good 25, and the interval reduction. The
+    repository also excludes all 4 * 10^21 integers of (10^23, 1.04 * 10^23] with
+    two independent C++20 programs; that computation is outside the Lean kernel
+    and is not a theorem of this entry. Nothing here verifies (24, 10^23], which
+    is covered only by earlier computational work of others.
+  authors:
+    - "Nicolas Fernando Martini"
+  responsible_maintainers:
+    - "Nicolas Fernando Martini"
+  contact: "Nicolas Fernando Martini <nmartini.dev@gmail.com>"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11A25", "11N56", "11Y55"]
+
+sources:
+  - title: "The divisor barrier and two endpoint intervals for Erdős Problem #647: proofs formalized in this repository"
+    type: "original-proof"
+    relationship: "other"
+    location: "Proof.md, Barrier.lean, Ends.lean, Challenge.lean, Solution.lean"
+    note: >-
+      Proof.md is the informal companion note of the four compared theorems and
+      of the supporting lemmas; the Lean sources hold the proofs. The
+      divisibility reduction (a candidate n must be divisible by a fixed
+      primorial-like modulus) is standard in the informal computational
+      literature on this problem and is used by the computational works listed
+      below; the Lean proof of 360360 | n for every n > 100000 satisfying the
+      inequality is ours and is not taken from them. The two 10^9-wide
+      intervals at 10^23 were not found in the sources listed here (checked on
+      20 December 2026). This was not a full literature search, so novelty
+      beyond these sources is not established.
+  - title: "Erdős Problem #647"
+    authors:
+      - "Thomas F. Bloom"
+    contributors:
+      - name: "Paul Erdős"
+        role: "problem-proposer"
+      - name: "John Selfridge"
+        role: "problem-proposer"
+    type: "web discussion"
+    location: "https://www.erdosproblems.com/647"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Statement of the problem."
+  - title: "Formal Conjectures: FormalConjectures/ErdosProblems/647.lean"
+    contributors:
+      - name: "The Formal Conjectures Authors"
+        role: "formal-statement-author"
+    type: "other"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/ecc6eb8fff91580c0a16ad135adae1d1323b2c35/FormalConjectures/ErdosProblems/647.lean"
+    relationship: "other"
+    license: "Apache-2.0"
+    note: >-
+      Source of the formal statement Erdos647.erdos_647, pinned at commit
+      ecc6eb8fff91580c0a16ad135adae1d1323b2c35 (file SHA-256
+      d39e7cc3d295dffd4eac95ce8c230ee0e7a6c22e0d6348343ee4233505752723). The
+      statement is the left-hand side of Barrier.transfer, verbatim (a textual
+      comparison checked by verify.sh, not a Lean proof). The repository does
+      not import formal-conjectures.
+  - title: "Extending the Computational Exclusion Range for Erdős Problem #647 to 10^23 Using CPU and GPU Computing"
+    authors:
+      - "Tomimizu Sota"
+    type: "preprint"
+    location: "https://github.com/Sota000-1/erdos-problem-647"
+    relationship: "other"
+    author_endorsement: "not-contacted"
+    note: >-
+      Reports a CPU and CUDA exclusion of (1.25 * 10^22, 10^23] (Zenodo
+      10.5281/zenodo.25420356, December 2026, no Lean). The interval of this
+      entry starts immediately above its upper endpoint. Our proofs do not use
+      it and we did not check it.
+  - title: "A reproducible exclusion up to 1.25 * 10^22 for Erdős problem 647"
+    authors:
+      - "Juan Sebastián Ruiz Hortal"
+    type: "preprint"
+    location: "https://zenodo.org/records/25162642"
+    relationship: "other"
+    author_endorsement: "not-contacted"
+    note: >-
+      Reports a reproducible computational exclusion of 24 < n <= 1.25 * 10^22
+      with individually checkable witnesses (Cairn Commons claim C-150,
+      December 2026, no Lean). Not used by our proofs and not checked by us.
+  - title: "A Kernel-Checked Exclusion Certificate for Erdős Problem 647"
+    authors:
+      - "Ibrahim Mian"
+      - "Shayaan Siddique"
+    type: "paper"
+    location: "https://arxiv.org/abs/2608.17880"
+    relationship: "other"
+    author_endorsement: "not-contacted"
+    note: >-
+      Lean 4 kernel-checked exclusion certificates for Erdős Problem #647 up to
+      10^8 (arXiv:2608.17880; registered as PALOMAR-2026-09-04-000003). Their
+      certificate format and proof scripts are independent of ours. Not used by
+      our proofs and not checked by us.
+  - title: "Erdős Problem 647: 360-Divisibility and Simultaneous Cunningham Prime-Quadruple Restriction"
+    authors:
+      - "Dmitriy Shultsev"
+    type: "formalization"
+    location: "https://github.com/Viking78Bot/erdos-647-cunningham-lean4"
+    relationship: "other"
+    author_endorsement: "not-contacted"
+    note: >-
+      Lean 4 formalization (registered as PALOMAR-2026-12-18-000131, December
+      2026) proving that every n > 24 satisfying the inequality is divisible by
+      360 and satisfies further primality restrictions. Our Barrier.wheel
+      proves 360360 | n for n > 100000 by a different, self-contained argument
+      and does not import it. We did not check it.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/ecc6eb8fff91580c0a16ad135adae1d1323b2c35/FormalConjectures/ErdosProblems/647.lean"
+    relationship: "builds-on"
+    note: >-
+      The statement Erdos647.erdos_647 is restated word for word on the
+      left-hand side of Barrier.transfer and is not imported. The full problem
+      Erdos647.erdos_647 stays open.
+  - id: "https://github.com/ibrahimmian36/palomar-decanus"
+    relationship: "independent"
+    note: >-
+      Mian and Siddique's Lean exclusion certificates up to 10^8
+      (PALOMAR-2026-09-04-000003). Independent of this entry; not imported.
+  - id: "https://github.com/Viking78Bot/erdos-647-cunningham-lean4"
+    relationship: "independent"
+    note: >-
+      Shultsev's Lean proof of 360 | n and Cunningham prime-quadruple
+      restrictions (PALOMAR-2026-12-18-000131). Independent of this entry;
+      Barrier.wheel proves 360360 | n for n > 100000 without it.
+
+status:
+  scope: >-
+    Four compared theorems: Barrier.wheel, Barrier.transfer, Barrier.leftEnd and
+    Barrier.rightEnd, stated in Challenge.lean and proved in Solution.lean from
+    Barrier.lean and Ends.lean. Zero sorry in Solution.lean and in every file it
+    imports, zero native_decide, standard axioms only; the four sorry in
+    Challenge.lean are the deliberate statement holes. Six further theorems
+    (Barrier.shifts, lower, reject, boundary, next, interval) are proved in
+    Barrier.lean and are not part of the Comparator configuration. The
+    exclusion of the whole interval (10^23, 1.04 * 10^23] by search.cpp,
+    check.cpp and certificate.txt is outside the Lean kernel. Erdős Problem #647
+    remains open; this is a partial, bounded-interval result and a conditional
+    transfer, not a proof or disproof of Erdos647.erdos_647.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Codex"
+        - "Gemini"
+        - "GLM 5.4"
+      framework: "Multi-agent Lean 4 formalization and C++20 verification workflow set up and supervised by the author"
+      tool_setup: >-
+        AI agents wrote the mathematical arguments, the Lean 4 proofs, the two
+        C++20 programs and the Python scripts, with local lake builds,
+        leanchecker kernel replay, the out-of-band axiom audit
+        (audit/lean_gate.py and audit/lean/GateAudit.lean) and Python finite
+        checks. Codex sessions did the proof development and formalization;
+        Gemini sessions did the blind mathematical review, the C++ boundary and
+        overflow audit and the Lean statement-fidelity audit. A GLM 5.4 session
+        (version 0.2.0) ported the project from Lean and Mathlib v4.34.1 to
+        v4.37.0 and to the module system, added the Challenge/Solution pair,
+        comparator.json, the preflight workflow and this file, and corrected the
+        author metadata. The kernel checks, not the agents, are what the results
+        rest on.
+      prompting_notes: >-
+        The work was done in an Erdős-problem campaign by several agents with a
+        coordinating agent. The author set up and supervised the campaign and
+        decided on publication. The Lean proofs, the C++20 programs and the
+        scripts were written by the agents.
+  notes: >-
+    All proof obligations of Solution.lean, Barrier.lean and Ends.lean are
+    checked by Lean's kernel; Ends.lean is generated by gen_ends.py and its
+    soundness depends only on the kernel evaluating the packed certificates.
+    The full-interval scan is C++20 and is not checked by Lean. Proof.md
+    separates Lean results from the C++ computation.
+
+fidelity:
+  divergences: >-
+    Barrier.transfer is an equivalence under the explicit hypothesis
+    Covered (10^23) hi, not a proof or disproof of Erdos647.erdos_647; its
+    left-hand side is the upstream statement verbatim, with Good n unfolding to
+    the same supremum inequality. Coverage of the whole interval
+    (10^23, 1.04 * 10^23] is established by the C++20 programs, not inside the
+    Lean kernel, which checks only the two 10^9-wide endpoint intervals. The
+    definitions Good and Covered are restated in Challenge.lean rather than
+    imported; the text is identical to Barrier.lean. The wheel theorem is
+    stated for n > 100000; the divisibility 360360 | n is not claimed below
+    that bound.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Gemini (blind mathematical review, blind C++ boundary and overflow audit, blind Lean statement-fidelity audit)"
+    - "Codex (proof development and self-review)"
+  notes: >-
+    Independent blind mathematical review (no objection found), independent
+    blind C++ algorithm, overflow and boundary audit (no objection found), and
+    an independent blind Lean upstream-statement fidelity and non-vacuity audit
+    (pass) are recorded for version 0.1.0. Mechanical checks: leanchecker
+    kernel replay of every local module, the out-of-band axiom audit of all 14
+    public theorems, the Python negative tests and the deterministic C++ replay.
+    The version 0.2.0 port to Lean v4.37.0 and the Challenge/Solution pair were
+    checked by the same mechanical gate only; no separate agent statement check
+    was made of them beyond the textual identity check in verify.sh. No human
+    expert has reviewed the Lean source or Proof.md.
+
+alignment:
+  namespace: "Barrier"
+  statements:
+    - source: "360360 | n for every n > 100000 with Good n"
+      lean: "Barrier.wheel"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Barrier.wheel_thm (Barrier.lean)."
+    - source: "Transfer equivalence under Covered (10^23) hi, left-hand side Erdos647.erdos_647 verbatim"
+      lean: "Barrier.transfer"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Barrier.transfer_thm (Barrier.lean)."
+    - source: "Exclusion of (10^23, 10^23 + 10^9]"
+      lean: "Barrier.leftEnd"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Barrier.leftEnd_thm (Ends.lean), checked by decide +kernel."
+    - source: "Exclusion of (1.04 * 10^23 - 10^9, 1.04 * 10^23]"
+      lean: "Barrier.rightEnd"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Barrier.rightEnd_thm (Ends.lean), checked by decide +kernel."
+    - source: "Shift reformulation of Good n for n > 0"
+      lean: "Barrier.shifts"
+      module: "Barrier"
+      status: "proved"
+    - source: "Small-divisor lower bound 2 * tau(d) <= tau(m) for d | m and d^2 < m"
+      lean: "Barrier.lower"
+      module: "Barrier"
+      status: "proved"
+    - source: "Divisor exclusion criterion refuting Good n"
+      lean: "Barrier.reject"
+      module: "Barrier"
+      status: "proved"
+    - source: "Boundary witness Good 24"
+      lean: "Barrier.boundary"
+      module: "Barrier"
+      status: "proved"
+    - source: "Boundary non-witness not Good 25"
+      lean: "Barrier.next"
+      module: "Barrier"
+      status: "proved"
+    - source: "Interval exclusion from Covered lo hi for lo >= 100000"
+      lean: "Barrier.interval"
+      module: "Barrier"
+      status: "proved"
+
+acknowledgements: >-
+  Mathlib community, Lean FRO, the Formal Conjectures authors, Thomas F. Bloom
+  (erdosproblems.com), and the authors of the prior work cited above.

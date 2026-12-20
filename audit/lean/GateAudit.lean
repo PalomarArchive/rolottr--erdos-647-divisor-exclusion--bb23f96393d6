@@ -1,3 +1,5 @@
+module
+
 /-
 Out-of-band audit for tools/lean_gate.py. Run by the gate as
 
@@ -56,7 +58,8 @@ def moduleOf (env : Environment) (n : Name) : Name :=
   | some i => env.header.moduleNames[i.toNat]!
   | none => .anonymous
 
-unsafe def main (args : List String) : IO UInt32 := do
+-- `main` is public only so that `lean --run` finds it; nothing else here needs to be visible.
+public unsafe def main (args : List String) : IO UInt32 := do
   let nonce := (argOf args "--nonce").getD ""
   let out (line : String) : IO Unit := IO.println s!"{nonce}\t{line}"
   let sysroot ← findSysroot

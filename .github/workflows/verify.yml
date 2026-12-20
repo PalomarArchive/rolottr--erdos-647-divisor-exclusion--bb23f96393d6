@@ -15,7 +15,7 @@ jobs:
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Verify checksums, Ends.lean regeneration, C++ self-tests, Python tests, Lean 4 proofs, kernel replay, and axioms
+      - name: Verify checksums, Challenge/Solution statement identity, Ends.lean regeneration, C++ self-tests, Python tests, Lean 4 proofs, kernel replay, and axioms
         env:
           LEAN_NUM_THREADS: "1"
         run: bash verify.sh

@@ -1,6 +1,6 @@
 # Contiguous Divisor Exclusion on $(10^{23}, 1.04 \times 10^{23}]$ and Lean 4 Barrier Framework for Erdős Problem #647
 
-**Version 0.1.0.** [Erdős Problem #647](https://www.erdosproblems.com/647) remains **open**. This repository does **not** prove or disprove the full conjecture, and it does **not** re-verify prior exclusions on $(24, 10^{23}]$. Instead, it contributes two strictly separated verified results on the contiguous interval $(10^{23}, 1.04 \times 10^{23}]$ ($4 \times 10^{21}$ integers immediately past the $10^{23}$ computational frontier):
+**Version 0.2.0.** [Erdős Problem #647](https://www.erdosproblems.com/647) remains **open**. This repository does **not** prove or disprove the full conjecture, and it does **not** re-verify prior exclusions on $(24, 10^{23}]$. Instead, it contributes two strictly separated verified results on the contiguous interval $(10^{23}, 1.04 \times 10^{23}]$ ($4 \times 10^{21}$ integers immediately past the $10^{23}$ computational frontier):
 
 1. **Lean 4 kernel-verified (`Barrier.lean`, `Ends.lean`):**
    - The exact shift reformulation (`Barrier.shifts`), the small-divisor lower bound $2\tau(d) \le \tau(m)$ for $d \mid m$ and $d^2 < m$ (`Barrier.lower`), and the divisor exclusion criterion (`Barrier.reject`).
@@ -14,7 +14,7 @@
 
 The interval claim $(10^{23}, 1.04 \times 10^{23}]$ stands on its own without any assumption on $n \le 10^{23}$. Connecting it continuously down to $n = 24$ depends externally on prior computational exclusions up to $10^{23}$ (in particular Tomimizu Sota's exclusion of $(1.25 \times 10^{22}, 10^{23}]$ and Cairn Commons claim C-150 up to $1.25 \times 10^{22}$), which are not re-verified in this repository.
 
-**Author:** Roland Toth ([@rolottr](https://github.com/rolottr))  
+**Author:** Nicolas Fernando Martini ([@rolottr](https://github.com/rolottr))  
 **Upstream statement:** `Erdos647.erdos_647` in [`FormalConjectures/ErdosProblems/647.lean`](https://github.com/google-deepmind/formal-conjectures/blob/ecc6eb8fff91580c0a16ad135adae1d1323b2c35/FormalConjectures/ErdosProblems/647.lean) at commit `ecc6eb8fff91580c0a16ad135adae1d1323b2c35` (verbatim copy in `upstream/647.lean.txt`, SHA-256 `d39e7cc3d295dffd4eac95ce8c230ee0e7a6c22e0d6348343ee4233505752723`).  
 **Prior work note (checked 20 December 2026):** Prior public computational exclusions reach $1.25 \times 10^{22}$ (Cairn Commons C-150 / Juan Sebastián Ruiz Hortal, Dec 2026) and $10^{23}$ (Tomimizu Sota, Dec 2026), and prior Lean 4 kernel-checked work certifies exclusions up to $10^8$/$10^9$ (Mian & Siddique, Aug–Sep 2026) and structural conditions such as $360 \mid n$ and Cunningham prime-quadruple restrictions (Shultsev, Dec 2026); see **Prior work** below. No earlier public exclusion of $(10^{23}, 1.04 \times 10^{23}]$ or full resolution of Erdős Problem #647 was found on 20 December 2026 in the sources checked.
 
@@ -33,20 +33,22 @@ theorem erdos_647 : ∃ n > 24, ⨆ m : Fin n, m + σ 0 m ≤ n + 2 := by
 
 ## What is Lean 4 kernel-verified
 
-Both local modules (`Barrier` and `Ends`) compile with Lean `v4.34.1` and Mathlib `v4.34.1` (`d13f23b723b8a846827a245b89c10fc7d3f11612`), are replayed by `leanchecker`, and are audited out-of-band by `audit/lean_gate.py` + `audit/lean/GateAudit.lean` across all 10 exported theorems with **zero `sorry`** and **standard Lean axioms only** (`propext`, `Classical.choice`, `Quot.sound` — no `native_decide`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`).
+Both local modules (`Barrier` and `Ends`) and the registry module `Solution` compile with Lean `v4.37.0` and Mathlib `v4.37.0` (`b19a33db3379b26e9dd8e640ee93c4f0548fca0a`), are replayed by `leanchecker`, and are audited out-of-band by `audit/lean_gate.py` + `audit/lean/GateAudit.lean` across all 14 public theorems with **zero `sorry`** and **standard Lean axioms only** (`propext`, `Classical.choice`, `Quot.sound` — no `native_decide`, no `Lean.ofReduceBool`, no `Lean.trustCompiler`). Every Lean file starts with `module` and uses Lean's module system; the public API of `Barrier.lean` is its ten declarations (the `step*` lemmas stay private), and `Ends.lean` exports `leftEnd_thm` and `rightEnd_thm`.
 
-| Declaration | Module | Summary |
-|---|---|---|
-| `Barrier.shifts` | `Barrier` | For $n > 0$, `Good n ↔ ∀ k, 1 ≤ k → k < n → σ 0 (n - k) ≤ k + 2`. |
-| `Barrier.lower` | `Barrier` | If $d \mid m$ and $d^2 < m$, then $2 \cdot d.\mathrm{divisors.card} \le \sigma_0(m)$ (no coprimality needed). |
-| `Barrier.reject` | `Barrier` | If $0 < k$, $d \mid n - k$, $d^2 < n - k$, and $k + 3 \le 2\tau(d)$, then `¬Good n`. |
-| `Barrier.boundary` | `Barrier` | Non-vacuity control: `Good 24`. |
-| `Barrier.next` | `Barrier` | Non-vacuity control: `¬Good 25`. |
-| `Barrier.wheel` | `Barrier` | For every $n > 100{,}000$, `Good n → 360360 ∣ n`. |
-| `Barrier.interval` | `Barrier` | For $lo \ge 100{,}000$, `Covered lo hi → ∀ n, lo < n → n ≤ hi → ¬Good n`. |
-| `Barrier.transfer` | `Barrier` | Exact equivalence matching `Erdos647.erdos_647` on the LHS: given `Covered (10^23) hi` and `10^23 ≤ hi`, `(∃ n > 24, ⨆ m : Fin n, m + σ 0 m ≤ n + 2) ↔ (∃ n > 24, n ≤ 10^23 ∧ Good n) ∨ ∃ n > hi, Good n`. |
-| `Barrier.leftEnd` | `Ends` | Unconditional kernel-checked exclusion of $(10^{23}, 10^{23} + 10^9]$ (`by decide +kernel`). |
-| `Barrier.rightEnd` | `Ends` | Unconditional kernel-checked exclusion of $(1.04 \times 10^{23} - 10^9, 1.04 \times 10^{23}]$ (`by decide +kernel`). |
+The four headline theorems are declared in `Solution.lean` under their public names and are stated, with `sorry`, in `Challenge.lean` (see [Registry submission](#registry-submission-palomar)). Each is the corresponding theorem of the project: `wheel_thm` and `transfer_thm` in `Barrier.lean`, `leftEnd_thm` and `rightEnd_thm` in `Ends.lean`.
+
+| Declaration | Declared in | Proof | Summary |
+|---|---|---|---|
+| `Barrier.shifts` | `Barrier.lean` | — | For $n > 0$, `Good n ↔ ∀ k, 1 ≤ k → k < n → σ 0 (n - k) ≤ k + 2`. |
+| `Barrier.lower` | `Barrier.lean` | — | If $d \mid m$ and $d^2 < m$, then $2 \cdot d.\mathrm{divisors.card} \le \sigma_0(m)$ (no coprimality needed). |
+| `Barrier.reject` | `Barrier.lean` | — | If $0 < k$, $d \mid n - k$, $d^2 < n - k$, and $k + 3 \le 2\tau(d)$, then `¬Good n`. |
+| `Barrier.boundary` | `Barrier.lean` | — | Non-vacuity control: `Good 24`. |
+| `Barrier.next` | `Barrier.lean` | — | Non-vacuity control: `¬Good 25`. |
+| `Barrier.wheel` | `Solution.lean` | `wheel_thm` (`Barrier.lean`) | For every $n > 100{,}000$, `Good n → 360360 ∣ n`. |
+| `Barrier.interval` | `Barrier.lean` | — | For $lo \ge 100{,}000$, `Covered lo hi → ∀ n, lo < n → n ≤ hi → ¬Good n`. |
+| `Barrier.transfer` | `Solution.lean` | `transfer_thm` (`Barrier.lean`) | Exact equivalence matching `Erdos647.erdos_647` on the LHS: given `Covered (10^23) hi` and `10^23 ≤ hi`, `(∃ n > 24, ⨆ m : Fin n, m + σ 0 m ≤ n + 2) ↔ (∃ n > 24, n ≤ 10^23 ∧ Good n) ∨ ∃ n > hi, Good n`. |
+| `Barrier.leftEnd` | `Solution.lean` | `leftEnd_thm` (`Ends.lean`) | Unconditional kernel-checked exclusion of $(10^{23}, 10^{23} + 10^9]$ (`by decide +kernel`). |
+| `Barrier.rightEnd` | `Solution.lean` | `rightEnd_thm` (`Ends.lean`) | Unconditional kernel-checked exclusion of $(1.04 \times 10^{23} - 10^9, 1.04 \times 10^{23}]$ (`by decide +kernel`). |
 
 `Ends.lean` is deterministically generated from `Ends.base` by `gen_ends.py`, which is untrusted certificate generation: soundness depends only on the Lean kernel evaluating `from_series`, `series_sound`, `block_sound`, and `unpack_sound` via `by decide +kernel`.
 
@@ -77,8 +79,9 @@ No Lean theorem executes the full $(10^{23}, 1.04 \times 10^{23}]$ scan. Instead
 
 | Component | Checked by | Settles |
 |---|---|---|
-| `Barrier.shifts`, `Barrier.lower`, `Barrier.reject`, `Barrier.boundary`, `Barrier.next`, `Barrier.wheel`, `Barrier.interval`, `Barrier.transfer` | Lean 4 kernel (`lake build` + `leanchecker` + `audit/lean_gate.py`) | Exact structural lemmas and upstream transfer matching `Erdos647.erdos_647` verbatim at `ecc6eb8f` |
-| `Barrier.leftEnd`, `Barrier.rightEnd` (`Ends.lean`) | Lean 4 kernel (`by decide +kernel` + `leanchecker` + `audit/lean_gate.py`) | Unconditional exclusion of $(10^{23}, 10^{23} + 10^9]$ and $(1.04 \times 10^{23} - 10^9, 1.04 \times 10^{23}]$ |
+| `Barrier.shifts`, `Barrier.lower`, `Barrier.reject`, `Barrier.boundary`, `Barrier.next`, `Barrier.interval`, `Barrier.wheel_thm`, `Barrier.transfer_thm` (`Barrier.lean`) | Lean 4 kernel (`lake build` + `leanchecker` + `audit/lean_gate.py`) | Exact structural lemmas and upstream transfer matching `Erdos647.erdos_647` verbatim at `ecc6eb8f` |
+| `Barrier.leftEnd_thm`, `Barrier.rightEnd_thm` (`Ends.lean`) | Lean 4 kernel (`by decide +kernel` + `leanchecker` + `audit/lean_gate.py`) | Unconditional exclusion of $(10^{23}, 10^{23} + 10^9]$ and $(1.04 \times 10^{23} - 10^9, 1.04 \times 10^{23}]$ |
+| `Barrier.wheel`, `Barrier.transfer`, `Barrier.leftEnd`, `Barrier.rightEnd` (`Solution.lean`) | Lean 4 kernel + Palomar's Comparator (statement identity with `Challenge.lean`) | The four headline theorems under their public names, with exactly the `Challenge.lean` statements |
 | Full interval $(10^{23}, 1.04 \times 10^{23}]$ | Dual independent C++20 (`search.cpp`, `check.cpp`) + `certificate.txt` + `tests.py` | Computational exclusion of all $4 \times 10^{21}$ integers in $(10^{23}, 1.04 \times 10^{23}]$ |
 
 ## What is not claimed
@@ -109,7 +112,21 @@ This is the exact check run by GitHub Actions CI:
 bash verify.sh
 ```
 
-`verify.sh` verifies `SHA256SUMS`, checks that `Barrier.transfer` matches `upstream/647.lean.txt` verbatim, regenerates `Ends.lean` from `gen_ends.py` and compares byte-for-byte, compiles both `check.cpp` and `search.cpp` with GNU C++20, runs `./check --self-test` and `python3 -B tests.py`, and runs `audit/lean_gate.py` (`lake build`, `leanchecker` replay of `Barrier` and `Ends`, and out-of-band axiom audit across all 10 exported theorems).
+`verify.sh` verifies `SHA256SUMS`, checks that the left-hand side of `Barrier.transfer` matches `upstream/647.lean.txt` verbatim in `Barrier.lean`, `Challenge.lean` and `Solution.lean`, checks that the four statements are identical in `Challenge.lean` and `Solution.lean`, regenerates `Ends.lean` from `gen_ends.py` and compares byte-for-byte, compiles both `check.cpp` and `search.cpp` with GNU C++20, runs `./check --self-test` and `python3 -B tests.py`, elaborates `Challenge.lean` and requires exactly its four deliberate `sorry` warnings and nothing else, and runs `audit/lean_gate.py` (`lake build` of `Barrier`, `Ends` and `Solution`, `leanchecker` replay of all three, and the out-of-band axiom audit across all 14 public theorems).
+
+### Registry submission (Palomar)
+
+The repository carries the files the [Palomar registry](https://submit.palomar-registry.org) requires:
+
+| File | Content |
+|---|---|
+| `Challenge.lean` | The two definitions `Barrier.Good` and `Barrier.Covered` (copied word for word from `Barrier.lean`, so the file depends on Mathlib only) and the four headline statements `Barrier.wheel`, `Barrier.transfer`, `Barrier.leftEnd`, `Barrier.rightEnd`, each with a deliberate `sorry` |
+| `Solution.lean` | Proofs of the four Challenge theorems from `Barrier.lean` and `Ends.lean` (no `sorry`, `admit` or `native_decide`; standard axioms only) |
+| `comparator.json` | Comparator configuration: modules `Challenge` and `Solution`, the four theorem names, permitted axioms `propext`, `Quot.sound`, `Classical.choice` |
+| `formalization.yaml` | Registry metadata (formalization.yaml v0.4) |
+| `.github/workflows/palomar-preflight.yml` | Palomar's mechanical preflight (the registry's reusable `submission.yml` at a pinned commit), run on every push to `main` and by hand |
+
+The compared theorems are partial results: Erdős Problem #647 stays open, `Barrier.transfer` keeps the coverage of the interior as an explicit hypothesis, and only the two $10^9$-wide endpoint intervals are checked inside the Lean kernel. The preflight is advisory: it does not run editorial review or registration.
 
 ### Full deterministic C++20 replay of $(10^{23}, 1.04 \times 10^{23}]$
 
@@ -140,6 +157,15 @@ cat extra.txt >> rebuilt.txt
 cmp certificate.txt rebuilt.txt
 ```
 
+## Changes in 0.2.0
+
+- Ported the project from Lean and Mathlib `v4.34.1` to `v4.37.0` (Palomar's supported toolchain floor is `v4.35.0-rc2`), and to Lean's module system: every Lean file starts with `module`, `Barrier.lean` exports its public API with `public import` and `@[expose] public section`, and `Ends.lean` exports `leftEnd_thm` and `rightEnd_thm`. The certificate data of `Ends.lean` is byte-identical to 0.1.0; only its header and the two theorem lines changed.
+- Added `Challenge.lean`, `Solution.lean`, `comparator.json`, a root `formalization.yaml` and the Palomar preflight workflow. The four headline theorems keep their public names `Barrier.wheel`, `Barrier.transfer`, `Barrier.leftEnd`, `Barrier.rightEnd`, now declared in `Solution.lean`; their proofs are `wheel_thm`, `transfer_thm` (`Barrier.lean`) and `leftEnd_thm`, `rightEnd_thm` (`Ends.lean`), with the same statements as before.
+- `verify.sh` additionally checks the statement identity between `Challenge.lean` and `Solution.lean`, elaborates `Challenge.lean` (exactly four `sorry` warnings), and runs the gate on `Solution` as well (14 public theorems).
+- Corrected the author metadata to Nicolas Fernando Martini (the 0.1.0 files carried a wrong name).
+
+The mathematics, the C++20 programs, the certificates and the informal note `Proof.md` are unchanged.
+
 ## License
 
-Original code, certificates, verification scripts, and Lean 4 proofs are licensed under the **Apache License 2.0** (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).
+Copyright 2026 Nicolas Fernando Martini. Original code, certificates, verification scripts, and Lean 4 proofs are licensed under the **Apache License 2.0** (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).

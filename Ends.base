@@ -1,4 +1,16 @@
-import Barrier
+module
+
+public import Barrier
+
+/-!
+# Kernel-checked endpoint intervals for Erdős Problem #647
+
+`Ends.lean` is generated from this file by `gen_ends.py`, which appends the packed certificate
+data and the two public theorems `leftEnd_thm` and `rightEnd_thm`. Their soundness rests only
+on the Lean kernel evaluating `series`, `series_sound`, `block_sound` and `unpack_sound` through
+`from_series` (`by decide +kernel`); the generator is untrusted. The public `Barrier.leftEnd`
+and `Barrier.rightEnd` of `Solution.lean` are these two theorems.
+-/
 
 namespace Barrier
 
@@ -85,7 +97,7 @@ private theorem from_series {a b q : ℕ} (zs : List ℕ) (ha : 100000 ≤ a)
     (hz : series zs (q*360360) = true) :
     ∀ n, a < n → n ≤ b → ¬Good n := by
   intro n hn hb h
-  obtain ⟨x, hx⟩ := wheel (by omega) h
+  obtain ⟨x, hx⟩ := wheel_thm (by omega) h
   have ht := series_sound hz (x-q) (by omega)
   rw [show q*360360 + 360360*(x-q) = n by omega] at ht
   exact ht h

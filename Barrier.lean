@@ -1,6 +1,24 @@
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.Order.ConditionallyCompleteLattice.Finset
-import Mathlib.Data.Nat.Lattice
+module
+
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.Order.ConditionallyCompleteLattice.Finset
+public import Mathlib.Order.Lattice.Nat
+
+/-!
+# The divisor barrier for Erdős Problem #647
+
+`Good n` restates the inequality of [Erdős Problem #647](https://www.erdosproblems.com/647):
+`max_{m < n} (m + τ m) ≤ n + 2`, written with `ArithmeticFunction.sigma` as in
+`FormalConjectures/ErdosProblems/647.lean` of google-deepmind/formal-conjectures. The theorems
+here are proved without `sorry`; the four headline statements `Barrier.wheel`, `Barrier.transfer`,
+`Barrier.leftEnd` and `Barrier.rightEnd` are restated in `Challenge.lean` and proved in
+`Solution.lean` from `wheel_thm`, `transfer_thm` (`Barrier.lean`), `leftEnd_thm` and
+`rightEnd_thm` (`Ends.lean`).
+
+Everything in this module is public except the `step*` lemmas, which only `wheel_thm` uses.
+-/
+
+@[expose] public section
 
 namespace Barrier
 open ArithmeticFunction.sigma
@@ -9,7 +27,7 @@ def Good (n : ℕ) : Prop := (⨆ m : Fin n, m + σ 0 m) ≤ n + 2
 
 theorem shifts {n : ℕ} (hn : 0 < n) :
     Good n ↔ ∀ k : ℕ, 1 ≤ k → k < n → σ 0 (n-k) ≤ k+2 := by
-  letI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  let : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   constructor
   · intro h k hk hl
     have H := (le_ciSup (f := fun m : Fin n => (m : ℕ) + σ 0 m)
@@ -170,7 +188,9 @@ private theorem step360360 {n : ℕ} (hn : 100000 < n) (h : Good n) (hw : 27720 
   · exact (reject (k := 5) (d := 65) (by decide) (by omega) (by omega) (by decide) h).elim
   · exact (reject (k := 9) (d := 117) (by decide) (by omega) (by omega) (by decide) h).elim
 
-theorem wheel {n : ℕ} (hn : 100000 < n) (h : Good n) : 360360 ∣ n :=
+/-- `360360 ∣ n` for every `n > 100000` with `Good n`. This is the proof behind the public
+`Barrier.wheel` of `Solution.lean`. -/
+theorem wheel_thm {n : ℕ} (hn : 100000 < n) (h : Good n) : 360360 ∣ n :=
   step360360 hn h (step27720 hn h (step2520 hn h (step360 hn h (step72 hn h
     (step24 hn h (step8 hn h (step4 hn h (step2 hn h (one_dvd _)))))))))
 
@@ -182,10 +202,11 @@ def Covered (lo hi : ℕ) : Prop :=
 theorem interval {lo hi : ℕ} (hlo : 100000 ≤ lo) (hc : Covered lo hi) :
     ∀ n, lo < n → n ≤ hi → ¬Good n := by
   intro n hn ht h
-  obtain ⟨k,d,hk,hd,hs,hc'⟩ := hc n hn ht (wheel (by omega) h)
+  obtain ⟨k,d,hk,hd,hs,hc'⟩ := hc n hn ht (wheel_thm (by omega) h)
   exact reject hk hd hs hc' h
 
-theorem transfer {hi : ℕ} (hc : Covered (10^23) hi) (hh : 10^23 ≤ hi) :
+/-- This is the proof behind the public `Barrier.transfer` of `Solution.lean`. -/
+theorem transfer_thm {hi : ℕ} (hc : Covered (10^23) hi) (hh : 10^23 ≤ hi) :
     (∃ n > 24, ⨆ m : Fin n, m + σ 0 m ≤ n + 2) ↔
       (∃ n > 24, n ≤ 10^23 ∧ Good n) ∨ ∃ n > hi, Good n := by
   constructor
@@ -200,3 +221,5 @@ theorem transfer {hi : ℕ} (hc : Covered (10^23) hi) (hh : 10^23 ≤ hi) :
     · exact ⟨n, by omega, h⟩
 
 end Barrier
+
+end

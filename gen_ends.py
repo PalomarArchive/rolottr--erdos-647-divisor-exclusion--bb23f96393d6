@@ -14,7 +14,7 @@ def row(n):
             return [d]+divs[d][:q]
     raise ValueError(n)
 
-def write(name, a, b):
+def write(name, data_name, a, b):
     q = a//360360+1
     count = (b//360360-q+32)//32
     data = []
@@ -24,14 +24,14 @@ def write(name, a, b):
             z.extend(row((q+j*32+i)*360360))
         data.append("0x"+''.join(f'{x:04x}' for x in z[::-1]))
     return f"""
-private def {name}Data : List ℕ := [
+private def {data_name} : List ℕ := [
   """+",\n  ".join(data)+f"""]
 
-theorem {name} : ∀ n : ℕ, {a} < n → n ≤ {b} → ¬Good n :=
-  from_series (q := {q}) {name}Data (by decide) (by decide) (by decide)
+public theorem {name} : ∀ n : ℕ, {a} < n → n ≤ {b} → ¬Good n :=
+  from_series (q := {q}) {data_name} (by decide) (by decide) (by decide)
     (by decide +kernel)
 """
 L=10**23
 H=104*10**21
-print(Path("Ends.base").read_text()+write("leftEnd",L,L+10**9)
-      +write("rightEnd",H-10**9,H)+"\nend Barrier")
+print(Path("Ends.base").read_text()+write("leftEnd_thm","leftEndData",L,L+10**9)
+      +write("rightEnd_thm","rightEndData",H-10**9,H)+"\nend Barrier")

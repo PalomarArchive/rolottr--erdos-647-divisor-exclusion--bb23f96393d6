@@ -28,11 +28,29 @@ echo "== checking upstream statement match against pinned upstream/647.lean.txt"
 python3 -B - <<'PY'
 from pathlib import Path
 upstream = Path("upstream/647.lean.txt").read_text()
-barrier = Path("Barrier.lean").read_text()
 stmt = "∃ n > 24, ⨆ m : Fin n, m + σ 0 m ≤ n + 2"
 assert f"theorem erdos_647 : {stmt} := by" in upstream, "missing upstream theorem erdos_647"
-assert f"({stmt}) ↔" in barrier, "Barrier.transfer LHS does not match upstream erdos_647"
-print("PASS: Barrier.transfer LHS matches upstream/647.lean.txt verbatim")
+for name in ("Barrier.lean", "Challenge.lean", "Solution.lean"):
+    assert f"({stmt}) ↔" in Path(name).read_text(), f"{name}: Barrier.transfer LHS does not match upstream erdos_647"
+print("PASS: Barrier.transfer LHS matches upstream/647.lean.txt verbatim (Barrier.lean, Challenge.lean, Solution.lean)")
+PY
+
+echo "== checking that Challenge.lean states and Solution.lean proves the same four theorems"
+python3 -B - <<'PY'
+import re
+from pathlib import Path
+def norm(s):
+    return re.sub(r"\s+", " ", s).strip()
+challenge = {m.group(1): norm(m.group(2)) for m in
+             re.finditer(r"(?m)^theorem (\w+) (.*?):= by\n  sorry$", Path("Challenge.lean").read_text(), re.S)}
+solution = {m.group(1): norm(m.group(2)) for m in
+            re.finditer(r"(?m)^theorem (\w+) (.*?) :=", Path("Solution.lean").read_text(), re.S)}
+expected = ["leftEnd", "rightEnd", "transfer", "wheel"]
+assert sorted(challenge) == expected, f"Challenge.lean states {sorted(challenge)}"
+assert sorted(solution) == expected, f"Solution.lean proves {sorted(solution)}"
+for name in expected:
+    assert challenge[name] == solution[name], (name, challenge[name], solution[name])
+print("PASS: the four statements are identical in Challenge.lean and Solution.lean")
 PY
 
 tmpdir="$(mktemp -d)"
@@ -67,18 +85,36 @@ if [ ! -d ".lake/packages/mathlib/.lake/build" ]; then
   lake exe cache get || echo "(cache fetch unavailable; building from source)"
 fi
 
-echo "== running Lean 4 gate (build, leanchecker kernel replay, 10-theorem axiom audit)"
+echo "== elaborating Challenge.lean (exactly four deliberate sorry warnings, nothing else)"
+rc=0
+lake env lean Challenge.lean > "$tmpdir/challenge.log" 2>&1 || rc=$?
+cat "$tmpdir/challenge.log"
+[ "$rc" -eq 0 ] || { echo "FAIL: Challenge.lean did not elaborate (exit $rc)"; exit 1; }
+n_sorry="$(grep -cE "declaration uses .sorry." "$tmpdir/challenge.log" || true)"
+[ "$n_sorry" -eq 4 ] || { echo "FAIL: expected 4 sorry warnings in Challenge.lean, found $n_sorry"; exit 1; }
+if grep -E "error|warning" "$tmpdir/challenge.log" | grep -Ev "declaration uses .sorry." | grep -q .; then
+  echo "FAIL: unexpected diagnostics in Challenge.lean"
+  exit 1
+fi
+echo "PASS: Challenge.lean elaborates with exactly the four statement holes"
+
+echo "== running Lean 4 gate (build, leanchecker kernel replay, 14-theorem axiom audit)"
 python3 -B audit/lean_gate.py \
   --root "$PWD" \
   --module Barrier \
   --module Ends \
+  --module Solution \
   --theorem Barrier.shifts \
   --theorem Barrier.lower \
   --theorem Barrier.reject \
   --theorem Barrier.boundary \
   --theorem Barrier.next \
-  --theorem Barrier.wheel \
+  --theorem Barrier.wheel_thm \
   --theorem Barrier.interval \
+  --theorem Barrier.transfer_thm \
+  --theorem Barrier.leftEnd_thm \
+  --theorem Barrier.rightEnd_thm \
+  --theorem Barrier.wheel \
   --theorem Barrier.transfer \
   --theorem Barrier.leftEnd \
   --theorem Barrier.rightEnd

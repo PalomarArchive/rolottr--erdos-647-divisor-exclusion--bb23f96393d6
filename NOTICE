@@ -1,5 +1,5 @@
 Erdős Problem #647 — Divisor Exclusion on (10^23, 1.04 × 10^23]
-Copyright 2026 Roland Toth
+Copyright 2026 Nicolas Fernando Martini
 
 Original code, certificates, verification scripts, and Lean 4 proofs in this
 repository are licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -16,6 +16,7 @@ on the left-hand side of `Barrier.transfer` from google-deepmind/formal-conjectu
   Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
 
 Modifications: `Barrier.lean` uses focused Mathlib imports and proves
-`Barrier.transfer`, whose left-hand side matches `Erdos647.erdos_647` verbatim,
-without `sorry` declarations; other statements from `647.lean` are omitted from
+`Barrier.transfer_thm`, whose left-hand side matches `Erdos647.erdos_647` verbatim,
+without `sorry` declarations; `Solution.lean` restates it as the public theorem
+`Barrier.transfer`; other statements from `647.lean` are omitted from
 the Lean modules.

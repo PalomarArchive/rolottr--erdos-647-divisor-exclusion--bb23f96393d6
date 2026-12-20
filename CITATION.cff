@@ -2,14 +2,14 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Divisor Exclusion on (10^23, 1.04 × 10^23] and Lean 4 Barrier Framework for Erdős Problem #647"
 type: software
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-12-20"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-647-divisor-exclusion"
 authors:
-  - given-names: "Roland"
-    family-names: "Toth"
-    alias: "rolottr"
+  - given-names: "Nicolas Fernando"
+    family-names: "Martini"
+    email: nmartini.dev@gmail.com
 abstract: >-
   Combined Lean 4 formalization and dual independent C++20 computational exclusion for
   Erdős Problem #647 on the contiguous interval (10^23, 1.04 × 10^23] (4 × 10^21 integers
@@ -19,9 +19,11 @@ abstract: >-
   Good 24 and not Good 25, the exact transfer equivalence matching Erdos647.erdos_647 from
   google-deepmind/formal-conjectures at commit ecc6eb8fff91580c0a16ad135adae1d1323b2c35, and
   kernel-checked exclusions for both 10^9-wide endpoint intervals (10^23, 10^23 + 10^9] and
-  (1.04 × 10^23 - 10^9, 1.04 × 10^23]. Outside the Lean kernel, two independent C++20 programs
-  (search.cpp and check.cpp) exhaustively exclude all 473,650 surviving residue classes mod
-  57,761,421,157,440 (32,800,439,498,117 positions, 38,417,457 post-sieve candidates, and
+  (1.04 × 10^23 - 10^9, 1.04 × 10^23]. The four headline theorems (wheel, transfer, leftEnd,
+  rightEnd) are stated in Challenge.lean and proved in Solution.lean (version 0.2.0, Lean and
+  Mathlib v4.37.0) for registry submission. Outside the Lean kernel, two independent C++20
+  programs (search.cpp and check.cpp) exhaustively exclude all 473,650 surviving residue classes
+  mod 57,761,421,157,440 (32,800,439,498,117 positions, 38,417,457 post-sieve candidates, and
   79,816 individually verified fallback certificates in certificate.txt). This interval stands
   independently; connecting continuously down to 24 relies externally on prior computational
   bounds up to 10^23, and Erdős Problem #647 remains open.
